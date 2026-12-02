@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misi Anti-Buli: Jangan Jadi Pemerhati Sahaja!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Plus Jakarta Sans untuk gaya poster ceria & mudah dibaca di kelas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #1E2A44;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(249, 115, 22, 0.14) 0%, transparent 35%),
+                radial-gradient(circle at 85% 80%, rgba(253, 230, 138, 0.12) 0%, transparent 40%),
+                radial-gradient(#2d3f63 1.5px, transparent 1.5px);
+            background-size: 100% 100%, 100% 100%, 26px 26px;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+            letter-spacing: 0.02em;
+        }
+
+        /* Gaya Kad Buku Skrap / Poster Kolaj */
+        .scrapbook-card {
+            background-color: #FDF6E7;
+            border: 3px solid #1E293B;
+            box-shadow: 6px 6px 0px #0F172A;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .scrapbook-yellow {
+            background-color: #FEF3C7;
+            border: 3px solid #1E293B;
+            box-shadow: 5px 5px 0px #0F172A;
+        }
+
+        .scrapbook-lavender {
+            background-color: #F3E8FF;
+            border: 3px solid #1E293B;
+            box-shadow: 5px 5px 0px #0F172A;
+        }
+
+        .scrapbook-blue {
+            background-color: #E0F2FE;
+            border: 3px solid #1E293B;
+            box-shadow: 5px 5px 0px #0F172A;
+        }
+
+        /* Butang Gaya Permainan */
+        .game-btn {
+            border: 3px solid #1E293B;
+            box-shadow: 0 5px 0 #1E293B;
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .game-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #1E293B;
+        }
+
+        .game-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #1E293B;
+        }
+
+        /* Pita Pelekat Hiasan (Washi Tape) */
+        .washi-tape {
+            position: relative;
+        }
+        .washi-tape::before {
+            content: "";
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 110px;
+            height: 24px;
+            background-color: rgba(251, 191, 36, 0.75);
+            border-left: 2px dashed rgba(30, 41, 59, 0.25);
+            border-right: 2px dashed rgba(30, 41, 59, 0.25);
+            z-index: 10;
+        }
+
+        /* Animasi Masuk */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        /* Kanvas Konfeti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-orange-300 selection:text-slate-900">
+
+    <!-- Kanvas Konfeti untuk Kemenangan -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Bar Navigasi Atas (Header) -->
+    <header class="w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3 z-20">
+        <div class="flex items-center gap-2.5 bg-slate-900/80 border-2 border-slate-600 px-3.5 py-2 rounded-2xl text-white backdrop-blur-sm">
+            <span class="text-2xl animate-float inline-block">📢</span>
+            <div>
+                <p class="font-display text-sm sm:text-base text-amber-300 leading-none">STOP BULI!</p>
+                <p class="text-xs text-slate-300 font-semibold">Mulakan Kepedulian</p>
+            </div>
+        </div>
+
+        <!-- Status Skor & Bunyi (Kelihatan semasa bermain) -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div id="hud-stats" class="hidden items-center gap-2 sm:gap-3">
+                <div class="bg-amber-300 border-2 border-slate-900 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-[3px_3px_0px_#0F172A]">
+                    <span class="text-lg">⭐</span>
+                    <span class="font-display text-base sm:text-lg text-slate-900" id="score-display">0</span>
+                    <span class="hidden sm:inline text-xs font-extrabold text-slate-800 uppercase">Bintang</span>
+                </div>
+                <div id="streak-badge" class="hidden bg-orange-500 text-white border-2 border-slate-900 px-3 py-1.5 rounded-2xl items-center gap-1 shadow-[3px_3px_0px_#0F172A]">
+                    <span class="text-sm">🔥</span>
+                    <span class="font-display text-sm sm:text-base" id="streak-display">2x</span>
+                </div>
+            </div>
+
+            <!-- Butang Kawalan Bunyi -->
+            <button id="sound-toggle-btn" onclick="toggleSound()" class="bg-white hover:bg-amber-100 text-slate-900 border-2 border-slate-900 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[3px_3px_0px_#0F172A] cursor-pointer" title="Tukar Bunyi">
+                <span id="sound-icon" class="text-base">🔊</span>
+                <span id="sound-text" class="hidden sm:inline">Bunyi: Hidup</span>
+            </button>
+
+            <!-- Butang Rujukan Poster Pantas -->
+            <button onclick="togglePosterModal(true)" class="bg-purple-200 hover:bg-purple-300 text-slate-900 border-2 border-slate-900 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[3px_3px_0px_#0F172A] cursor-pointer">
+                <span>📋</span>
+                <span>Nota Poster</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- KANDUNGAN UTAMA -->
+    <main class="flex-grow flex items-center justify-center px-4 py-4 z-10">
+        <div class="w-full max-w-4xl">
+
+            <!-- ==================== 1. SKRIN MULA (START SCREEN) ==================== -->
+            <section id="start-screen" class="scrapbook-card washi-tape rounded-3xl p-6 sm:p-10 text-center animate-pop">
+                <div class="inline-block bg-red-600 text-white font-display text-xs sm:text-sm px-4 py-1.5 rounded-full border-2 border-slate-900 mb-4 shadow-[3px_3px_0px_#0F172A] uppercase tracking-wider">
+                    Permainan Interaktif Kelas • 8 Pusingan Misi
+                </div>
+
+                <h1 class="font-display text-3xl sm:text-5xl md:text-6xl text-slate-900 leading-tight mb-2">
+                    STOP <span class="text-red-600 underline decoration-amber-400 decoration-4">BULI!</span><br>
+                    <span class="text-orange-600">MULAKAN KEPEDULIAN!</span>
+                </h1>
+
+                <p class="text-base sm:text-xl font-bold text-slate-700 max-w-2xl mx-auto mb-6">
+                    "Jangan Jadi Pemerhati Sahaja — Bertindak dengan Hati yang Prihatin!"
+                </p>
+
+                <!-- Kad Cara Bermain -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left mb-7">
+                    <div class="scrapbook-yellow rounded-2xl p-4">
+                        <div class="w-9 h-9 rounded-xl bg-orange-500 text-white font-display text-lg flex items-center justify-center border-2 border-slate-900 mb-2">1</div>
+                        <h3 class="font-extrabold text-slate-900 text-base mb-1">Baca Situasi & Undi</h3>
+                        <p class="text-xs sm:text-sm text-slate-700 font-medium">Bincang bersama rakan sekelas dan undi pilihan tindakan yang paling tepat.</p>
+                    </div>
+                    <div class="scrapbook-lavender rounded-2xl p-4">
+                        <div class="w-9 h-9 rounded-xl bg-purple-600 text-white font-display text-lg flex items-center justify-center border-2 border-slate-900 mb-2">2</div>
+                        <h3 class="font-extrabold text-slate-900 text-base mb-1">Pertimbangan Nilai</h3>
+                        <p class="text-xs sm:text-sm text-slate-700 font-medium">Imbangi antara <strong>Empati & Keberanian</strong> dengan <strong>Keselamatan Diri</strong>.</p>
+                    </div>
+                    <div class="scrapbook-blue rounded-2xl p-4">
+                        <div class="w-9 h-9 rounded-xl bg-sky-600 text-white font-display text-lg flex items-center justify-center border-2 border-slate-900 mb-2">3</div>
+                        <h3 class="font-extrabold text-slate-900 text-base mb-1">Kumpul Bintang!</h3>
+                        <p class="text-xs sm:text-sm text-slate-700 font-medium">Raih <strong>Bintang Kepedulian</strong> dan buktikan kelas anda bebas buli!</p>
+                    </div>
+                </div>
+
+                <!-- Input Nama Kelas / Kumpulan -->
+                <div class="max-w-md mx-auto mb-6">
+                    <label for="team-name-input" class="block text-xs sm:text-sm font-extrabold text-slate-800 uppercase tracking-wide mb-2">
+                        Nama Kelas atau Kumpulan Anda (Pilihan):
+                    </label>
+                    <input type="text" id="team-name-input" maxlength="30" placeholder="Contoh: Kelas 4 Bestari / Kumpulan Wira"
+                        class="w-full px-4 py-3 rounded-2xl bg-white border-3 border-slate-900 font-bold text-center text-slate-900 text-base focus:outline-none focus:ring-4 focus:ring-orange-300 shadow-[4px_4px_0px_#0F172A]">
+                </div>
+
+                <button onclick="startGame()" class="game-btn bg-orange-500 hover:bg-orange-400 text-white font-display text-xl sm:text-2xl px-8 py-4 rounded-2xl inline-flex items-center gap-3 cursor-pointer">
+                    <span>🚀</span>
+                    <span>MULA MISI SEKARANG!</span>
+                </button>
+            </section>
+
+            <!-- ==================== 2. SKRIN PERMAINAN (GAMEPLAY SCREEN) ==================== -->
+            <section id="game-screen" class="hidden animate-pop">
+                <!-- Bar Kemajuan Pusingan -->
+                <div class="mb-4 bg-slate-900/85 border-2 border-slate-600 rounded-2xl p-3 sm:p-4 text-white">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span id="team-badge" class="bg-amber-300 text-slate-900 text-xs font-extrabold px-2.5 py-1 rounded-lg">Wira Kepedulian</span>
+                            <span id="round-counter" class="font-display text-sm sm:text-base text-orange-300">Pusingan 1 / 8</span>
+                        </div>
+                        <span id="mode-tag" class="bg-purple-500/30 border border-purple-400 text-purple-200 text-xs font-bold px-3 py-1 rounded-full">
+                            Mod: Situasi Sebenar
+                        </span>
+                    </div>
+                    <div class="w-full h-3.5 bg-slate-700 rounded-full overflow-hidden border border-slate-600">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 transition-all duration-500 rounded-full" style="width: 12.5%;"></div>
+                    </div>
+                </div>
+
+                <!-- Kad Soalan Utama -->
+                <div class="scrapbook-card rounded-3xl p-5 sm:p-8">
+                    <!-- Tajuk Pusingan -->
+                    <div class="flex items-start justify-between gap-3 mb-4">
+                        <div>
+                            <span id="question-category" class="inline-block bg-slate-900 text-amber-300 text-xs font-extrabold px-3 py-1 rounded-lg uppercase tracking-wider mb-2">
+                                Cabaran 1
+                            </span>
+                            <h2 id="question-title" class="font-display text-2xl sm:text-3xl text-slate-900 leading-snug">
+                                Tajuk Soalan
+                            </h2>
+                        </div>
+                        <div id="question-emoji" class="text-4xl sm:text-5xl bg-amber-100 border-2 border-slate-900 p-3 rounded-2xl shadow-[3px_3px_0px_#0F172A] shrink-0">
+                            💬
+                        </div>
+                    </div>
+
+                    <!-- Kotak Situasi / Senario -->
+                    <div class="bg-white border-2 border-slate-900 rounded-2xl p-4 sm:p-5 mb-6 shadow-inner">
+                        <p id="question-scenario" class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed">
+                            Penerangan situasi akan dipaparkan di sini...
+                        </p>
+                    </div>
+
+                    <!-- Senarai Pilihan Jawapan -->
+                    <div id="options-container" class="grid grid-cols-1 gap-3.5 mb-4">
+                        <!-- Butang pilihan dijana secara dinamik oleh JavaScript -->
+                    </div>
+
+                    <!-- Kotak Maklum Balas & Penjelasan Nilai Murni (Muncul selepas menjawab) -->
+                    <div id="feedback-box" class="hidden mt-6 rounded-2xl p-5 border-3 border-slate-900 animate-pop">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span id="feedback-icon" class="text-2xl sm:text-3xl">🌟</span>
+                                <h3 id="feedback-heading" class="font-display text-xl sm:text-2xl">Tepat Sekali!</h3>
+                            </div>
+                            <span id="feedback-nilai" class="bg-slate-900 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-full">
+                                Nilai: Empati & Tanggungjawab
+                            </span>
+                        </div>
+                        <p id="feedback-explanation" class="text-sm sm:text-base font-semibold leading-relaxed mb-4">
+                            Penjelasan penuh jawapan...
+                        </p>
+                        <div class="flex justify-end">
+                            <button id="next-btn" onclick="nextQuestion()" class="game-btn bg-slate-900 hover:bg-slate-800 text-amber-300 font-display text-base sm:text-lg px-6 py-3 rounded-2xl inline-flex items-center gap-2 cursor-pointer">
+                                <span id="next-btn-text">Pusingan Seterusnya</span>
+                                <span>➡️</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 3. SKRIN TAMAT & RUMUSAN (VICTORY SCREEN) ==================== -->
+            <section id="result-screen" class="hidden scrapbook-card washi-tape rounded-3xl p-6 sm:p-10 text-center animate-pop">
+                <div class="text-5xl sm:text-6xl mb-3 animate-float inline-block">🏆</div>
+                <p class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-orange-600 mb-1" id="final-team-name">
+                    TAHNIAH, WIRA KEPEDULIAN!
+                </p>
+                <h2 class="font-display text-3xl sm:text-5xl text-slate-900 mb-3">
+                    MISI SELESAI!
+                </h2>
+
+                <!-- Kad Skor Akhir -->
+                <div class="max-w-lg mx-auto scrapbook-yellow rounded-3xl p-5 mb-6">
+                    <div class="flex items-center justify-center gap-3 mb-2">
+                        <span class="text-3xl">⭐</span>
+                        <span id="final-score" class="font-display text-4xl sm:text-5xl text-slate-900">800</span>
+                        <span class="font-display text-lg text-slate-700">/ <span id="max-score">800</span> Bintang</span>
+                    </div>
+                    <div class="inline-block bg-orange-500 text-white font-display text-sm sm:text-base px-4 py-1.5 rounded-full border-2 border-slate-900 mb-2" id="final-rank">
+                        Gelaran: Duta Kepedulian Utama!
+                    </div>
+                    <p id="final-message" class="text-xs sm:text-sm font-bold text-slate-800">
+                        Luar biasa! Kelas anda bersedia menjadi rakan yang prihatin, berani bersuara, dan sentiasa mengutamakan keselamatan diri.
+                    </p>
+                </div>
+
+                <!-- Rumusan Pantas Poster untuk Kelas -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left mb-7">
+                    <div class="scrapbook-lavender rounded-2xl p-4">
+                        <h3 class="font-display text-lg text-slate-900 mb-2 flex items-center gap-2">
+                            <span>🛡️</span> 4 Nilai Murni Utama
+                        </h3>
+                        <ul class="text-xs sm:text-sm font-bold text-slate-800 space-y-1.5">
+                            <li>• <span class="text-purple-700">Empati:</span> Memahami & merasai perasaan orang lain.</li>
+                            <li>• <span class="text-purple-700">Tanggungjawab:</span> Mengambil tindakan mencegah buli.</li>
+                            <li>• <span class="text-purple-700">Keberanian:</span> Berani membantu & bersuara.</li>
+                            <li>• <span class="text-purple-700">Keselamatan Diri:</span> Utamakan keselamatan semasa membantu.</li>
+                        </ul>
+                    </div>
+
+                    <div class="scrapbook-blue rounded-2xl p-4">
+                        <h3 class="font-display text-lg text-slate-900 mb-2 flex items-center gap-2">
+                            <span>📞</span> Jangan Takut Untuk Bersuara!
+                        </h3>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-700 mb-3">
+                            Jika anda atau rakan menjadi mangsa buli, segera laporkan kepada guru, ibu bapa, atau hubungi:
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-emerald-600 text-white font-display text-xs sm:text-sm px-3 py-1.5 rounded-xl border-2 border-slate-900">
+                                ☎️ Talian Kasih: 15999
+                            </span>
+                            <span class="bg-red-600 text-white font-display text-xs sm:text-sm px-3 py-1.5 rounded-xl border-2 border-slate-900">
+                                🚓 Bantuan Polis: 999
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <button onclick="restartGame()" class="game-btn bg-orange-500 hover:bg-orange-400 text-white font-display text-lg sm:text-xl px-7 py-3.5 rounded-2xl inline-flex items-center gap-2 cursor-pointer">
+                        <span>🔄</span>
+                        <span>Main Semula dengan Kumpulan Lain</span>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- MODAL RUJUKAN NOTA POSTER (Boleh dibuka bila-bila masa dalam kelas) -->
+    <div id="poster-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="scrapbook-card rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 relative animate-pop">
+            <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-4">
+                <h3 class="font-display text-2xl text-slate-900">📋 Rujukan Pantas Poster Anti-Buli</h3>
+                <button onclick="togglePosterModal(false)" class="bg-red-500 text-white font-display px-3 py-1 rounded-xl border-2 border-slate-900 cursor-pointer">✕ Tutup</button>
+            </div>
+
+            <div class="space-y-4 text-sm text-slate-800">
+                <div class="bg-red-50 border-2 border-slate-900 rounded-2xl p-4">
+                    <h4 class="font-display text-base text-red-700 mb-1">Apa itu Buli?</h4>
+                    <p class="font-semibold">Perbuatan tingkah laku agresif yang berulang bertujuan untuk menyakiti individu lain.</p>
+                </div>
+
+                <div class="bg-amber-50 border-2 border-slate-900 rounded-2xl p-4">
+                    <h4 class="font-display text-base text-amber-800 mb-2">5 Jenis-Jenis Buli:</h4>
+                    <ol class="list-decimal list-inside font-bold space-y-1">
+                        <li>Buli secara fizikal (memukul, menolak, merosakkan barang)</li>
+                        <li>Buli lisan (mengejek, menghina, memanggil nama buruk)</li>
+                        <li>Buli siber (mengancam, menyebar aib/meme di media sosial)</li>
+                        <li>Gangguan seksual (sentuhan atau kata-kata berunsur lucah/tidak sopan)</li>
+                        <li>Buli prasangka (diskriminasi kaum, agama, loghat, atau latar belakang)</li>
+                    </ol>
+                </div>
+
+                <div class="bg-purple-50 border-2 border-slate-900 rounded-2xl p-4">
+                    <h4 class="font-display text-base text-purple-800 mb-1">Pertimbangan Nilai:</h4>
+                    <p class="font-semibold">
+                        <strong>Tanggungjawab & Keberanian VS Keselamatan Diri:</strong> Keselamatan diri perlu diutamakan sekiranya keadaan membahayakan. Laksanakan cara yang selamat semasa membantu mangsa!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Ringkas -->
+    <footer class="text-center text-slate-300 text-xs py-3 px-4">
+        Kempen Kesedaran Anti-Buli • Bersama Membina Masyarakat Penyayang, Selamat & Harmoni 🇲🇾
+    </footer>
+
+    <script>
+        /* ============================================================================
+           1. PANGKALAN DATA SOALAN PERMAINAN (100% BAHASA MELAYU BERDASARKAN POSTER)
+           ============================================================================ */
+        const gameQuestions = [
+            {
+                id: 1,
+                mode: "Mod 1: Situasi Sebenar",
+                category: "Pusingan 1 • Buli Siber",
+                emoji: "📱",
+                title: "Drama dalam Group Chat Kelas!",
+                scenario: "Di dalam kumpulan WhatsApp kelas, seorang pelajar terus-menerus menghantar 'meme' suntingan wajah dan mengejek rakan sekelas anda. Ramai ahli kumpulan hanya menghantar emoji ketawa (😂) atau berdiam diri.",
+                nilai: "Empati & Tanggungjawab",
+                options: [
+                    {
+                        label: "A",
+                        text: "Ikut menghantar emoji ketawa supaya tidak dianggap 'skema' atau menjadi sasaran seterusnya.",
+                        isCorrect: false,
+                        feedback: "Kurang tepat! Ikut ketawa bermakna kita turut menyokong perbuatan buli siber dan menambah luka emosi mangsa."
+                    },
+                    {
+                        label: "B",
+                        text: "Memaki hamun pembuli tersebut secara terbuka di dalam group chat sehingga berlaku pergaduhan besar.",
+                        isCorrect: false,
+                        feedback: "Hati-hati! Membalas dengan kata-kata kesat hanya memburukkan lagi keadaan dan boleh mencetuskan konflik baharu."
+                    },
+                    {
+                        label: "C",
+                        text: "Tidak ikut mengejek, menghantar mesej sokongan emosi secara peribadi kepada mangsa, serta menyimpan bukti tangkapan layar untuk dilaporkan kepada guru.",
+                        isCorrect: true,
+                        feedback: "Tepat sekali! Anda menunjukkan nilai Empati kepada mangsa dan Tanggungjawab dengan melaporkan bukti buli siber kepada orang dewasa."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                mode: "Mod 1: Pertimbangan Nilai",
+                category: "Pusingan 2 • Dilema Koridor",
+                emoji: "⚖️",
+                title: "Keberanian vs. Keselamatan Diri",
+                scenario: "Semasa berjalan di koridor berhampiran asrama, anda ternampak seorang pelajar sedang dikasari secara fizikal (ditolak dan diugut) oleh pelajar yang berbadan lebih besar dan sedang sangat marah.",
+                nilai: "Pertimbangan Nilai: Keselamatan Diri",
+                options: [
+                    {
+                        label: "A",
+                        text: "Berpura-pura tidak nampak dan terus berjalan pergi kerana takut terlibat.",
+                        isCorrect: false,
+                        feedback: "Jangan jadi pemerhati sahaja! Sikap berdiam diri membiarkan mangsa terus berada dalam bahaya."
+                    },
+                    {
+                        label: "B",
+                        text: "Meluru masuk seorang diri untuk menolak dan bertumbuk dengan pelaku tersebut.",
+                        isCorrect: false,
+                        feedback: "Berani itu bagus, tetapi berbahaya! Poster mengingatkan: Keselamatan diri perlu diutamakan sekiranya keadaan membahayakan."
+                    },
+                    {
+                        label: "C",
+                        text: "Utamakan keselamatan diri, segera memanggil guru, warden, atau pengawal keselamatan berdekatan untuk meleraikan kejadian, kemudian tenangkan mangsa.",
+                        isCorrect: true,
+                        feedback: "Syabas! Inilah cara membantu yang bijak dan selamat—anda berani bertindak tanpa membahayakan nyawa sendiri."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                mode: "Mod 2: Teka Jenis Buli",
+                category: "Pusingan 3 • Kenali Jenis Buli",
+                emoji: "🔍",
+                title: "Apakah Jenis Buli Ini?",
+                scenario: "Sekumpulan pelajar sengaja memulaukan seorang rakan baharu daripada menyertai tugasan kumpulan semata-mata kerana loghat pertuturan dan latar belakang daerah asalnya.",
+                nilai: "Kepekaan & Hormat-Menghormati",
+                options: [
+                    {
+                        label: "A",
+                        text: "Buli Fizikal",
+                        isCorrect: false,
+                        feedback: "Kurang tepat. Buli fizikal melibatkan sentuhan tubuh seperti memukul atau merosakkan harta benda."
+                    },
+                    {
+                        label: "B",
+                        text: "Buli Prasangka",
+                        isCorrect: true,
+                        feedback: "Betul! Buli prasangka berlaku apabila seseorang disisihkan atau dihina berdasarkan latar belakang, kaum, loghat, atau budaya."
+                    },
+                    {
+                        label: "C",
+                        text: "Buli Siber",
+                        isCorrect: false,
+                        feedback: "Kurang tepat. Buli siber berlaku melalui peranti digital atau media sosial."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                mode: "Mod 2: Teka Jenis Buli",
+                category: "Pusingan 4 • Kenali Jenis Buli",
+                emoji: "🛑",
+                title: "Kenal Pasti Perlakuan Buli",
+                scenario: "Seorang pelajar sering melontarkan gurauan berunsur lucah serta membuat komen yang tidak sopan terhadap tubuh badan rakan sehingga mangsa berasa takut dan terancam.",
+                nilai: "Keberanian Bersuara",
+                options: [
+                    {
+                        label: "A",
+                        text: "Gangguan Seksual",
+                        isCorrect: true,
+                        feedback: "Tepat sekali! Gurauan lucah, komen berunsur seksual, atau sentuhan tidak diingini adalah gangguan seksual dan wajib dilaporkan segera."
+                    },
+                    {
+                        label: "B",
+                        text: "Gurauan Biasa Sahaja",
+                        isCorrect: false,
+                        feedback: "Salah! Perbuatan yang menjatuhkan maruah dan membuat orang lain terancam bukanlah gurauan, sebaliknya satu bentuk buli."
+                    },
+                    {
+                        label: "C",
+                        text: "Buli Prasangka",
+                        isCorrect: false,
+                        feedback: "Kurang tepat. Komen atau perlakuan berunsur seksual dikategorikan sebagai Gangguan Seksual."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                mode: "Mod 1: Sokongan Mangsa",
+                category: "Pusingan 5 • Peranan Individu",
+                emoji: "🤝",
+                title: "Rakan Anda Jadi Mangsa Buli",
+                scenario: "Mengambil iktibar daripada kes buli seperti yang dikongsikan dalam poster, rakan baik anda mengaku dia sering diejek secara lisan dan siber sehingga hilang semangat untuk hadir ke sekolah. Apakah langkah terbaik anda?",
+                nilai: "Empati & Sokongan Emosi",
+                options: [
+                    {
+                        label: "A",
+                        text: "Menyuruhnya bersabar sahaja dan merahsiakan perkara itu daripada semua orang dewasa.",
+                        isCorrect: false,
+                        feedback: "Merahsiakan kes buli hanya memberi ruang kepada pembuli untuk terus bertindak."
+                    },
+                    {
+                        label: "B",
+                        text: "Memberi sokongan emosi, meyakinkannya supaya tidak takut untuk bersuara, dan menemaninya melapor kepada guru kaunseling atau ibu bapa.",
+                        isCorrect: true,
+                        feedback: "Cemerlang! Memberi sokongan emosi dan membantu mangsa melapor kepada pihak sekolah adalah langkah paling berkesan."
+                    },
+                    {
+                        label: "C",
+                        text: "Menyalahkan rakan anda kerana terlalu sensitif dengan ejekan orang lain.",
+                        isCorrect: false,
+                        feedback: "Tidak wajar! Mangsa buli tidak pernah bersalah dan memerlukan empati kita."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                mode: "Mod 2: Peranan Masyarakat",
+                category: "Pusingan 6 • Cadangan Tindakan",
+                emoji: "🏫",
+                title: "Tanggungjawab Sekolah & Komuniti",
+                scenario: "Dalam poster 'Stop Buli', setiap pihak mempunyai peranan penting. Manakah antara berikut merupakan cadangan tindakan khusus bagi pihak SEKOLAH dan KOMUNITI?",
+                nilai: "Tanggungjawab Bersama",
+                options: [
+                    {
+                        label: "A",
+                        text: "Menyediakan saluran aduan yang selamat dan mengadakan kempen kesedaran anti-buli.",
+                        isCorrect: true,
+                        feedback: "Tepat! Sekolah dan komuniti perlu menyediakan saluran aduan serta kempen kesedaran untuk melindungi pelajar."
+                    },
+                    {
+                        label: "B",
+                        text: "Menggubal akta dan undang-undang jenayah baharu di peringkat Parlimen.",
+                        isCorrect: false,
+                        feedback: "Itu adalah peranan pihak Negara (memperketat undang-undang & meningkatkan penguatkuasaan)."
+                    },
+                    {
+                        label: "C",
+                        text: "Menutup semua kes buli supaya nama baik sekolah tidak terjejas.",
+                        isCorrect: false,
+                        feedback: "Salah! Berdasarkan SPI KPM Bil. 12 Tahun 2023, pihak sekolah wajib menguruskan kes buli mengikut garis panduan yang ditetapkan."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                mode: "Mod 3: Mitos atau Fakta?",
+                category: "Pusingan 7 • Mitos atau Fakta?",
+                emoji: "🧠",
+                title: "Uji Kefahaman Anda!",
+                scenario: "PERNYATAAN: \"Jika kita menyaksikan kejadian buli dalam keadaan yang sangat berbahaya, kita wajib bertindak meleraikannya secara fizikal seorang diri walaupun ia mengancam nyawa kita.\"",
+                nilai: "Keselamatan Diri Diutamakan",
+                options: [
+                    {
+                        label: "A",
+                        text: "BETUL — Kita mesti bergadai nyawa demi menunjukkan keberanian.",
+                        isCorrect: false,
+                        feedback: "MITOS! Poster menegaskan bahawa keselamatan diri perlu diutamakan sekiranya keadaan membahayakan."
+                    },
+                    {
+                        label: "B",
+                        text: "SALAH — Kita perlu mengutamakan keselamatan diri dan mencari cara bantuan yang selamat seperti memanggil guru atau pihak berkuasa.",
+                        isCorrect: true,
+                        feedback: "Tepat sekali! Itu adalah MITOS. Keberanian yang bijak ialah membantu mangsa melalui saluran yang selamat."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                mode: "Mod 3: Cabaran Pantas",
+                category: "Pusingan 8 • Talian Bantuan",
+                emoji: "📞",
+                title: "Pusingan Akhir: Nombor Kecemasan!",
+                scenario: "Jangan takut untuk bersuara! Jika berlaku kecemasan atau kes buli yang memerlukan bantuan segera, nombor talian bantuan manakah yang tertera pada poster?",
+                nilai: "Bertindak dengan Prihatin",
+                options: [
+                    {
+                        label: "A",
+                        text: "Talian Kasih 15999 dan Bantuan Polis 999",
+                        isCorrect: true,
+                        feedback: "Tahniah! Ingat nombor ini: Talian Kasih 15999 dan Bantuan Polis 999 sentiasa sedia membantu."
+                    },
+                    {
+                        label: "B",
+                        text: "Talian Kasih 11223 dan Bantuan Polis 555",
+                        isCorrect: false,
+                        feedback: "Kurang tepat! Nombor yang sah ialah Talian Kasih 15999 dan Bantuan Polis 999."
+                    },
+                    {
+                        label: "C",
+                        text: "Tiada talian bantuan disediakan untuk pelajar.",
+                        isCorrect: false,
+                        feedback: "Salah! Kerajaan menyediakan Talian Kasih 15999 dan talian kecemasan 999 untuk membantu mangsa."
+                    }
+                ]
+            }
+        ];
+
+        /* ============================================================================
+           2. PEMBOLEH UBAH KEADAAN PERMAINAN (GAME STATE)
+           ============================================================================ */
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let teamName = "Wira Kepedulian";
+        let isAnswered = false;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        /* ============================================================================
+           3. KESAN BUNYI SINTESIS (WEB AUDIO API - TIADA URL LUAR DIPERLUKAN)
+           ============================================================================ */
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'correct') {
+                    // Melodi ceria 2 nada
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
+                    osc.start(now);
+                    osc.stop(now + 0.43);
+                } else if (type === 'wrong') {
+                    // Nada lembut untuk jawapan kurang tepat
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.linearRampToValueAtTime(185, now + 0.25);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'victory') {
+                    // Fanfare kemenangan
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        g.gain.setValueAtTime(0.2, now + idx * 0.12);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.35);
+                        o.start(now + idx * 0.12);
+                        o.stop(now + idx * 0.12 + 0.36);
+                    });
+                }
+            } catch (e) {
+                console.warn("Audio tidak disokong:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const text = document.getElementById('sound-text');
+            if (soundEnabled) {
+                icon.textContent = "🔊";
+                text.textContent = "Bunyi: Hidup";
+                playSound('click');
+            } else {
+                icon.textContent = "🔇";
+                text.textContent = "Bunyi: Senyap";
+            }
+        }
+
+        /* ============================================================================
+           4. LOGIK ALIRAN PERMAINAN
+           ============================================================================ */
+        function startGame() {
+            playSound('click');
+            const inputVal = document.getElementById('team-name-input').value.trim();
+            teamName = inputVal !== "" ? inputVal : "Wira Kepedulian";
+
+            currentQuestionIndex = 0;
+            score = 0;
+            streak = 0;
+            updateHUD();
+
+            document.getElementById('team-badge').textContent = teamName;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('hud-stats').classList.remove('hidden');
+            document.getElementById('hud-stats').classList.add('flex');
+
+            renderQuestion();
+        }
+
+        function updateHUD() {
+            document.getElementById('score-display').textContent = score;
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                streakBadge.classList.remove('hidden');
+                streakBadge.classList.add('flex');
+                document.getElementById('streak-display').textContent = `${streak}x Berturut!`;
+            } else {
+                streakBadge.classList.add('hidden');
+                streakBadge.classList.remove('flex');
+            }
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            const q = gameQuestions[currentQuestionIndex];
+            const total = gameQuestions.length;
+
+            // Kemas kini bar kemajuan & label
+            document.getElementById('round-counter').textContent = `Pusingan ${currentQuestionIndex + 1} / ${total}`;
+            document.getElementById('mode-tag').textContent = q.mode;
+            document.getElementById('progress-bar').style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
+
+            document.getElementById('question-category').textContent = q.category;
+            document.getElementById('question-title').textContent = q.title;
+            document.getElementById('question-emoji').textContent = q.emoji;
+            document.getElementById('question-scenario').textContent = q.scenario;
+
+            // Sembunyikan kotak maklum balas
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            // Jana butang pilihan
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "game-btn w-full text-left bg-white hover:bg-amber-50 p-4 sm:p-5 rounded-2xl flex items-start gap-3.5 sm:gap-4 cursor-pointer";
+                btn.setAttribute('data-index', index);
+                btn.onclick = () => handleAnswer(index);
+
+                btn.innerHTML = `
+                    <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 text-amber-300 font-display text-lg sm:text-xl flex items-center justify-center shrink-0 mt-0.5">
+                        ${opt.label}
+                    </span>
+                    <span class="text-sm sm:text-lg font-bold text-slate-800 leading-snug pt-1">
+                        ${opt.text}
+                    </span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIndex) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = gameQuestions[currentQuestionIndex];
+            const selectedOption = q.options[selectedIndex];
+            const buttons = document.querySelectorAll('#options-container button');
+
+            // Gaya visual untuk setiap butang selepas dipilih
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                const opt = q.options[idx];
+                const badge = btn.querySelector('span:first-child');
+
+                if (opt.isCorrect) {
+                    btn.classList.remove('bg-white', 'hover:bg-amber-50');
+                    btn.classList.add('bg-emerald-100', 'border-emerald-700');
+                    badge.classList.remove('bg-slate-900', 'text-amber-300');
+                    badge.classList.add('bg-emerald-600', 'text-white');
+                } else if (idx === selectedIndex && !opt.isCorrect) {
+                    btn.classList.remove('bg-white', 'hover:bg-amber-50');
+                    btn.classList.add('bg-rose-100', 'border-rose-700');
+                    badge.classList.remove('bg-slate-900', 'text-amber-300');
+                    badge.classList.add('bg-rose-600', 'text-white');
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            // Papar kotak maklum balas
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackHeading = document.getElementById('feedback-heading');
+            const feedbackNilai = document.getElementById('feedback-nilai');
+            const feedbackExplanation = document.getElementById('feedback-explanation');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'bg-amber-50');
+
+            if (selectedOption.isCorrect) {
+                playSound('correct');
+                streak++;
+                const bonus = streak >= 3 ? 20 : 0;
+                const pointsEarned = 100 + bonus;
+                score += pointsEarned;
+
+                feedbackBox.classList.add('bg-emerald-50');
+                feedbackIcon.textContent = "🌟";
+                feedbackHeading.textContent = bonus > 0
+                    ? `Tepat Sekali! +${pointsEarned} Bintang (Bonus Kombo!)`
+                    : `Tepat Sekali! +${pointsEarned} Bintang`;
+                feedbackHeading.className = "font-display text-xl sm:text-2xl text-emerald-800";
+            } else {
+                playSound('wrong');
+                streak = 0;
+                feedbackBox.classList.add('bg-amber-50');
+                feedbackIcon.textContent = "💡";
+                feedbackHeading.textContent = "Mari Kita Fikirkan Semula!";
+                feedbackHeading.className = "font-display text-xl sm:text-2xl text-amber-900";
+            }
+
+            feedbackNilai.textContent = `Nilai: ${q.nilai}`;
+            feedbackExplanation.textContent = selectedOption.feedback;
+
+            // Ubah teks butang pada soalan terakhir
+            const nextBtnText = document.getElementById('next-btn-text');
+            if (currentQuestionIndex === gameQuestions.length - 1) {
+                nextBtnText.textContent = "Lihat Keputusan Akhir";
+            } else {
+                nextBtnText.textContent = "Pusingan Seterusnya";
+            }
+
+            updateHUD();
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (currentQuestionIndex < gameQuestions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            playSound('victory');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            document.getElementById('final-team-name').textContent = `TAHNIAH, ${teamName.toUpperCase()}!`;
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('max-score').textContent = gameQuestions.length * 100;
+
+            const rankEl = document.getElementById('final-rank');
+            const msgEl = document.getElementById('final-message');
+
+            if (score >= 700) {
+                rankEl.textContent = "Gelaran: Duta Kepedulian Utama! 🥇";
+                msgEl.textContent = "Luar biasa! Kelas anda sangat peka, berani bersuara, dan bijak mengutamakan keselamatan diri semasa membantu rakan.";
+            } else if (score >= 450) {
+                rankEl.textContent = "Gelaran: Rakan Prihatin & Berani! 🥈";
+                msgEl.textContent = "Tahniah! Anda memahami tanggungjawab untuk tidak menjadi pemerhati sahaja dan sedia membantu mangsa buli.";
+            } else {
+                rankEl.textContent = "Gelaran: Pelatih Skuad Anti-Buli! 🥉";
+                msgEl.textContent = "Usaha yang baik! Teruskan belajar mengenal pasti jenis buli dan jangan takut untuk melaporkan kepada guru.";
+            }
+
+            launchConfetti();
+        }
+
+        function restartGame() {
+            playSound('click');
+            stopConfetti();
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('hud-stats').classList.add('hidden');
+            document.getElementById('hud-stats').classList.remove('flex');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function togglePosterModal(show) {
+            playSound('click');
+            const modal = document.getElementById('poster-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        /* ============================================================================
+           5. ANIMASI KONFETI PERAYAAN (CANVAS RESPONSIF)
+           ============================================================================ */
+        let confettiAnimationId = null;
+        let confettiParticles = [];
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#F97316', '#FACC15', '#38BDF8', '#A855F7', '#10B981', '#EF4444'];
+            confettiParticles = [];
+
+            for (let i = 0; i < 110; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 6,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    angle: Math.random() * 360,
+                    spin: Math.random() * 6 - 3
+                });
+            }
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confettiParticles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.angle += p.spin;
+
+                    if (p.y > canvas.height) {
+                        p.y = -10;
+                        p.x = Math.random() * canvas.width;
+                    }
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.angle * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                confettiAnimationId = requestAnimationFrame(animateConfetti);
+            }
+
+            animateConfetti();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimationId) {
+                cancelAnimationFrame(confettiAnimationId);
+                confettiAnimationId = null;
+            }
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
